@@ -1,0 +1,24 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body { @apply bg-paper font-sans text-ink-900 antialiased; }
+  h1, h2, h3 { @apply font-display tracking-tight; }
+  :focus-visible { @apply outline outline-[3px] outline-offset-2 outline-river-500; }
+}
+
+@layer components {
+  .tabnum { font-variant-numeric: tabular-nums; }
+}
+
+/* Surat cetak: ukuran kertas A4, sembunyikan antarmuka */
+.surat-sheet { font-family: "Times New Roman", Times, serif; font-size: 12pt; line-height: 1.6; color: #000; }
+@page { size: A4; margin: 18mm 20mm; }
+@media print {
+  body { background: #fff !important; }
+  .no-print { display: none !important; }
+  .surat-wrap { padding: 0 !important; box-shadow: none !important; border: 0 !important; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition-duration: .01ms !important; } }

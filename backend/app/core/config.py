@@ -15,6 +15,12 @@ class Settings(BaseSettings):
     serve_frontend: bool = False                  # true = FastAPI menyajikan ../frontend/dist
     trust_proxy: bool = False                     # true jika di belakang reverse proxy (X-Forwarded-For)
 
+    # Akun master default (dibuat otomatis saat startup jika diisi)
+    master_admin_email: str = ""
+    master_admin_password: str = ""
+    master_admin_nama: str = "Administrator Desa"
+    master_admin_jabatan: str = "Administrator Sistem"
+
     # Pembatasan laju endpoint publik (per IP)
     rate_ajukan_max: int = 8
     rate_ajukan_window_sec: int = 3600

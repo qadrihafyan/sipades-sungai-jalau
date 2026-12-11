@@ -1,4 +1,6 @@
 """Aplikasi FastAPI SIPADES Sungai Jalau."""
+import logging
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, Request
@@ -14,6 +16,7 @@ from app.core.ratelimit import RateLimiter
 from app.domain.errors import DomainError
 
 FRONTEND_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
+log = logging.getLogger(__name__)
 
 
 def build_container(s: Settings) -> Container:
@@ -31,7 +34,18 @@ def build_container(s: Settings) -> Container:
 
 def create_app(container: Container | None = None, settings: Settings | None = None) -> FastAPI:
     s = settings or get_settings()
-    app = FastAPI(title="SIPADES Sungai Jalau API", version="2.0.0")
+
+    @asynccontextmanager
+    async def lifespan(_: FastAPI):
+        if container is None and s.master_admin_email and s.master_admin_password:
+            try:
+                from scripts.ensure_master_admin import ensure_master_admin
+                ensure_master_admin(s)
+            except Exception:
+                log.exception("Gagal memastikan akun master admin")
+        yield
+
+    app = FastAPI(title="SIPADES Sungai Jalau API", version="2.0.0", lifespan=lifespan)
     app.state.container = container or build_container(s)
 
     app.add_middleware(CORSMiddleware, allow_origins=s.cors_list, allow_credentials=False,
